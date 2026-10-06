@@ -89,8 +89,8 @@ public final class Lang {
 
     private static Map<Key, String> resolveTable(CommandSender sender) {
         return switch (configuredLanguage) {
-            case "ru" -> RU;
             case "en" -> EN;
+            case "ru" -> RU;
             default -> autoResolve(sender); // "auto" или некорректное значение
         };
     }
