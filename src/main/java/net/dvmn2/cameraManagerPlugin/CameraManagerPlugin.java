@@ -1,56 +1,55 @@
-package net.dvmn2.cameraManagerPlugin;
+package net.dvmn2.cameramanagerplugin;
 
-import net.dvmn2.cameraManagerPlugin.shake.ShakeCommand;
+import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
+import net.dvmn2.cameramanagerplugin.api.CameraManagerApi;
+import net.dvmn2.cameramanagerplugin.command.CameraManagerCommand;
+import net.dvmn2.cameramanagerplugin.util.ShakePayloads;
+import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
-/**
- * Главный класс серверного плагина CameraManager.
- * Отвечает за регистрацию каналов plugin-messaging и команды /camera.
- * <p>
- * Main class of the CameraManager server plugin.
- * Registers plugin-messaging channels and the /camera command.
- */
+import java.util.List;
+
+/** Composition root of the CameraManager server plugin: builds objects, registers them, stops them. */
 public final class CameraManagerPlugin extends JavaPlugin {
+
+    private static final List<String> COMMAND_ALIASES = List.of("camera");
+
+    private volatile CameraManagerSettings settings;
+    private ShakeManager shakeManager;
 
     @Override
     public void onEnable() {
-        // Создаёт config.yml при первом запуске, если его ещё нет.
-        // Creates config.yml on first launch if it doesn't exist yet.
         saveDefaultConfig();
+        reloadSettings();
 
-        // Читаем язык из конфига (settings.language: "ru" | "en" | "auto")
-        // и передаём его в систему локализации сообщений.
-        //
-        // Read the language from the config (settings.language: "ru" | "en" | "auto")
-        // and pass it to the message localization system.
-        Lang.setLanguage(getConfig().getString("settings.language", "auto"));
+        shakeManager = new ShakeManager(this, () -> settings);
+        shakeManager.start();
 
-        // Регистрируем исходящие каналы plugin-messaging, по которым сервер
-        // отправляет клиентскому моду команды на тряску камеры.
-        // Названия каналов ДОЛЖНЫ совпадать с Identifier'ами CustomPayload на клиенте!
-        //
-        // Register outgoing plugin-messaging channels used to send camera-shake
-        // commands to the client mod. Channel names MUST match the client's
-        // CustomPayload identifiers!
-        getServer().getMessenger().registerOutgoingPluginChannel(this, ShakeCommand.CHANNEL_ADD);
-        getServer().getMessenger().registerOutgoingPluginChannel(this, ShakeCommand.CHANNEL_STOP);
+        CameraManagerCommand command = new CameraManagerCommand(this, shakeManager, () -> settings);
+        getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
+                event.registrar().register(command.build(), "Control player camera effects", COMMAND_ALIASES));
 
-        getLifecycleManager().registerEventHandler(
-                io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents.COMMANDS,
-                event -> event.registrar().register(
-                        CameraManagerCommand.create(this),
-                        "Управляет камерой игрока"
-                )
-        );
+        getServer().getServicesManager().register(CameraManagerApi.class,
+                new CameraManagerApiImpl(shakeManager), this, ServicePriority.Normal);
+
+        getLogger().info("Enabled; language: " + settings.language() + ", protocol: " + ShakePayloads.PROTOCOL + ".");
     }
 
     @Override
     public void onDisable() {
-        // Исправлено: раньше здесь было "ShakePlugin disabled!", что не совпадало
-        // с реальным именем плагина (CameraManagerPlugin) и вводило в заблуждение в логах.
-        //
-        // Fixed: this used to say "ShakePlugin disabled!", which didn't match the
-        // plugin's actual name (CameraManagerPlugin) and was misleading in the logs.
-        getLogger().info("CameraManagerPlugin disabled!");
+        if (shakeManager != null) {
+            shakeManager.shutdown();
+        }
+    }
+
+    /** Re-reads config.yml and rebuilds everything derived from it. */
+    public void reloadAll() {
+        reloadConfig();
+        reloadSettings();
+    }
+
+    private void reloadSettings() {
+        settings = CameraManagerSettings.parse(getConfig(), getLogger());
+        Lang.setLanguage(settings.language());
     }
 }

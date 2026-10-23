@@ -1,10 +1,31 @@
 settings:
-  enabled: true
-  message: "Config enabled!"
+  # Plugin message language: "ru", "en" or "auto".
+  # "auto" uses the player's client locale; the console always gets English.
+  language: auto
 
-  # Plugin message language.
-  # Allowed values:
-  #   "en"   — always English
-  #   "ru"   — always Russian
-  #   "auto" — resolved per command sender from their client locale
-  language: "auto"
+  # Shake angle used when /cameramanager shake add omits it.
+  # Peak-to-peak swing of the camera rotation, degrees (0..90, limited by max-angle-degrees).
+  # Default: 20.0
+  default-angle-degrees: 20.0
+
+  # Shake position offset used when /cameramanager shake add omits it.
+  # Peak-to-peak swing of the camera position, blocks (0..2, limited by max-position-blocks).
+  # Default: 0.2
+  default-position-blocks: 0.2
+
+  # Shake duration used when /cameramanager shake add omits it, seconds
+  # (0.05..60, limited by max-duration-seconds).
+  # Default: 1.0
+  default-duration-seconds: 1.0
+
+  # Upper limit for the shake angle, degrees (0..180). Larger requests are reduced to this value.
+  # Default: 90.0
+  max-angle-degrees: 90.0
+
+  # Upper limit for the shake position offset, blocks (0..16). Larger requests are reduced to this value.
+  # Default: 2.0
+  max-position-blocks: 2.0
+
+  # Upper limit for the shake duration, seconds (0.05..600). Larger requests are reduced to this value.
+  # Default: 60.0
+  max-duration-seconds: 60.0

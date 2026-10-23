@@ -1,5 +1,8 @@
-package net.dvmn2.cameraManagerPlugin;
+package net.dvmn2.cameramanagerplugin;
 
+import net.kyori.adventure.text.Component;
+import net.kyori.adventure.text.minimessage.MiniMessage;
+import net.kyori.adventure.text.minimessage.tag.resolver.TagResolver;
 import org.bukkit.command.CommandSender;
 import org.bukkit.entity.Player;
 
@@ -8,102 +11,90 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Простая система локализации плагина: русский (ru) и английский (en).
- * <p>
- * Язык задаётся в config.yml (settings.language):
- * - "ru"   — всегда русский;
- * - "en"   — всегда английский;
- * - "auto" (по умолчанию) — язык определяется индивидуально для каждого
- * отправителя команды: для игрока берётся его игровая локаль
- * (Player#locale()), для консоли/прочих — английский.
- * <p>
- * Simple RU/EN localization for the plugin.
- * Language is configured via config.yml (settings.language):
- * - "ru"   — always Russian;
- * - "en"   — always English;
- * - "auto" (default) — resolved per command sender: for a player, use their
- * client locale (Player#locale()); for console/other senders,
- * fall back to English.
+ * Localisation of all player-visible texts (RU and EN, Adventure MiniMessage).
+ *
+ * <p>The only static mutable state in the plugin: the configured language. Safe to use from any thread;
+ * completeness of both tables is verified when the class is loaded.
  */
 public final class Lang {
 
-    /**
-     * Ключи всех локализуемых сообщений плагина. / Keys for all localizable plugin messages.
-     */
+    /** Keys of all localised messages. */
     public enum Key {
         PLAYER_NOT_FOUND,
         SPECIFY_TARGETS,
-        NO_PLAYERS_FOR_SHAKE,
-        NO_PLAYERS_FOR_STOP,
         SHAKE_SENT,
-        SHAKE_STOPPED
+        SHAKE_STOPPED,
+        NO_MOD,
+        RELOADED
     }
 
+    private static final MiniMessage MM = MiniMessage.miniMessage();
     private static final Map<Key, String> RU = new EnumMap<>(Key.class);
     private static final Map<Key, String> EN = new EnumMap<>(Key.class);
 
+    private static volatile String language = "auto";
+
     static {
-        RU.put(Key.PLAYER_NOT_FOUND, "§cИгрок не найден.");
-        RU.put(Key.SPECIFY_TARGETS, "§cУкажите targets — этому отправителю нужно явно задать цель.");
-        RU.put(Key.NO_PLAYERS_FOR_SHAKE, "Не найдено ни одного игрока для тряски камеры.");
-        RU.put(Key.NO_PLAYERS_FOR_STOP, "Не найдено ни одного игрока для остановки тряски камеры.");
-        RU.put(Key.SHAKE_SENT, "Тряска камеры отправлена: ");
-        RU.put(Key.SHAKE_STOPPED, "Тряска камеры остановлена: ");
-
-        EN.put(Key.PLAYER_NOT_FOUND, "§cPlayer not found.");
-        EN.put(Key.SPECIFY_TARGETS, "§cSpecify targets — this sender must explicitly provide a target.");
-        EN.put(Key.NO_PLAYERS_FOR_SHAKE, "No players found to shake the camera for.");
-        EN.put(Key.NO_PLAYERS_FOR_STOP, "No players found to stop the camera shake for.");
-        EN.put(Key.SHAKE_SENT, "Camera shake sent to: ");
-        EN.put(Key.SHAKE_STOPPED, "Camera shake stopped for: ");
+        put(Key.PLAYER_NOT_FOUND,
+                "<red>Игрок не найден.",
+                "<red>Player not found.");
+        put(Key.SPECIFY_TARGETS,
+                "<red>Укажите цель: этому отправителю нужно явно задать игроков.",
+                "<red>Specify targets: this sender must explicitly provide players.");
+        put(Key.SHAKE_SENT,
+                "<green>Тряска камеры отправлена: <gray><players></gray>",
+                "<green>Camera shake sent to: <gray><players></gray>");
+        put(Key.SHAKE_STOPPED,
+                "<green>Тряска камеры остановлена: <gray><players></gray>",
+                "<green>Camera shake stopped for: <gray><players></gray>");
+        put(Key.NO_MOD,
+                "<yellow>Пропущены (не установлен мод CameraManager): <gray><players></gray>",
+                "<yellow>Skipped (CameraManager mod not installed): <gray><players></gray>");
+        put(Key.RELOADED,
+                "<green>Конфигурация перезагружена.",
+                "<green>Configuration reloaded.");
+        verify();
     }
-
-    /**
-     * "ru", "en" или "auto" — значение из config.yml. / "ru", "en" or "auto" from config.yml.
-     */
-    private static volatile String configuredLanguage = "auto";
 
     private Lang() {
     }
 
+    /** Sets the configured language: "ru", "en" or "auto" (blank and null mean "auto"). */
+    public static void setLanguage(String value) {
+        language = value == null || value.isBlank() ? "auto" : value.toLowerCase(Locale.ROOT);
+    }
+
     /**
-     * Устанавливает язык плагина из конфига.
-     * Setting the plugin language from the config.
+     * Renders a message for the given sender.
+     *
+     * @param key       message key
+     * @param sender    recipient; selects the language when the configured language is "auto"
+     * @param resolvers placeholder resolvers; player-supplied data MUST be passed only through them
+     * @return the rendered component
      */
-    public static void setLanguage(String language) {
-        if (language == null || language.isBlank()) {
-            configuredLanguage = "auto";
-            return;
+    public static Component get(Key key, CommandSender sender, TagResolver... resolvers) {
+        return MM.deserialize(table(sender).get(key), resolvers);
+    }
+
+    private static void put(Key key, String ru, String en) {
+        RU.put(key, ru);
+        EN.put(key, en);
+    }
+
+    private static void verify() {
+        for (Key key : Key.values()) {
+            if (!RU.containsKey(key) || !EN.containsKey(key)) {
+                throw new IllegalStateException("Missing translation for " + key);
+            }
         }
-        configuredLanguage = language.toLowerCase(Locale.ROOT);
     }
 
-    /**
-     * Возвращает локализованное сообщение для конкретного отправителя команды.
-     * Returns the localized message for a specific command sender.
-     */
-    public static String get(Key key, CommandSender sender) {
-        Map<Key, String> table = resolveTable(sender);
-        return table.getOrDefault(key, RU.get(key));
-    }
-
-    private static Map<Key, String> resolveTable(CommandSender sender) {
-        return switch (configuredLanguage) {
-            case "en" -> EN;
+    private static Map<Key, String> table(CommandSender sender) {
+        return switch (language) {
             case "ru" -> RU;
-            default -> autoResolve(sender); // "auto" или некорректное значение
+            case "en" -> EN;
+            default -> sender instanceof Player player
+                    && "ru".equalsIgnoreCase(player.locale().getLanguage()) ? RU : EN;
         };
-    }
-
-    private static Map<Key, String> autoResolve(CommandSender sender) {
-        if (sender instanceof Player player) {
-            // Player#locale() отдаёт java.util.Locale игрока, выставленную в настройках клиента.
-            // Player#locale() returns the client-configured java.util.Locale.
-            String langCode = player.locale().getLanguage();
-            return "ru".equalsIgnoreCase(langCode) ? RU : EN;
-        }
-        // Консоль/RCON и т.п. — по умолчанию английский.
-        // Console/RCON etc. — default to English.
-        return EN;
     }
 }

@@ -1,17 +1,23 @@
 name: CameraManagerPlugin
+description: Controls player camera effects (camera shake) through the CameraManager client mod.
 version: '${version}'
 
-main: net.dvmn2.cameraManagerPlugin.CameraManagerPlugin
+main: net.dvmn2.cameramanagerplugin.CameraManagerPlugin
 api-version: '1.21'
 load: POSTWORLD
 
 authors: [ DVMN2 ]
 
 permissions:
+  cameramanager.shake:
+    description: Use /cameramanager shake
+    default: op
+  cameramanager.reload:
+    description: Use /cameramanager reload
+    default: op
   cameramanager.admin:
-    description: Access to the /camera command
+    description: All administrative CameraManager permissions
     default: op
-
-  cameramanager.shake.admin:
-    description: Access to the camera shake command
-    default: op
+    children:
+      cameramanager.shake: true
+      cameramanager.reload: true
