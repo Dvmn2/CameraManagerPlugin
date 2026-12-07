@@ -1,5 +1,5 @@
 name: CameraManagerPlugin
-description: Controls player camera effects (camera shake) through the CameraManager client mod.
+description: Controls player camera effects (shake, move, tilt) through the CameraManager client mod.
 version: '${version}'
 
 main: net.dvmn2.cameramanagerplugin.CameraManagerPlugin
@@ -12,6 +12,12 @@ permissions:
   cameramanager.shake:
     description: Use /cameramanager shake
     default: op
+  cameramanager.move:
+    description: Use /cameramanager move and /cameramanager tilt
+    default: op
+  cameramanager.stop:
+    description: Use /cameramanager stop
+    default: op
   cameramanager.reload:
     description: Use /cameramanager reload
     default: op
@@ -20,4 +26,6 @@ permissions:
     default: op
     children:
       cameramanager.shake: true
+      cameramanager.move: true
+      cameramanager.stop: true
       cameramanager.reload: true

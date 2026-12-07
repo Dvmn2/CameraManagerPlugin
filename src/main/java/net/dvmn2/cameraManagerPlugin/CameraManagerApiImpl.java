@@ -1,31 +1,41 @@
 package net.dvmn2.cameramanagerplugin;
 
+import net.dvmn2.cameramanagerplugin.api.CameraEffect;
 import net.dvmn2.cameramanagerplugin.api.CameraManagerApi;
-import net.dvmn2.cameramanagerplugin.api.ShakeParams;
-import net.dvmn2.cameramanagerplugin.api.ShakeResult;
+import net.dvmn2.cameramanagerplugin.api.EffectResult;
 import org.bukkit.entity.Player;
 
-/** {@link CameraManagerApi} implementation delegating to {@link ShakeManager}. Main server thread only. */
+/** {@link CameraManagerApi} implementation delegating to {@link CameraEffectDispatcher}. Main thread only. */
 final class CameraManagerApiImpl implements CameraManagerApi {
 
-    private final ShakeManager shakeManager;
+    private static final String NO_ID = "";
 
-    CameraManagerApiImpl(ShakeManager shakeManager) {
-        this.shakeManager = shakeManager;
+    private final CameraEffectDispatcher dispatcher;
+
+    CameraManagerApiImpl(CameraEffectDispatcher dispatcher) {
+        this.dispatcher = dispatcher;
     }
 
     @Override
     public boolean hasMod(Player player) {
-        return shakeManager.hasMod(player);
+        return dispatcher.hasMod(player);
     }
 
     @Override
-    public ShakeResult shake(Player player, ShakeParams params) {
-        return shakeManager.shake(player, params);
+    public EffectResult play(Player player, CameraEffect effect) {
+        return dispatcher.play(player, effect);
     }
 
     @Override
-    public ShakeResult stop(Player player) {
-        return shakeManager.stop(player);
+    public EffectResult stop(Player player, String id) {
+        if (id.isEmpty()) {
+            throw new IllegalArgumentException("id must not be empty; use stopAll");
+        }
+        return dispatcher.stop(player, id);
+    }
+
+    @Override
+    public EffectResult stopAll(Player player) {
+        return dispatcher.stop(player, NO_ID);
     }
 }

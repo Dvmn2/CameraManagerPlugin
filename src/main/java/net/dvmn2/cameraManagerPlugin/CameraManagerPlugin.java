@@ -3,7 +3,7 @@ package net.dvmn2.cameramanagerplugin;
 import io.papermc.paper.plugin.lifecycle.event.types.LifecycleEvents;
 import net.dvmn2.cameramanagerplugin.api.CameraManagerApi;
 import net.dvmn2.cameramanagerplugin.command.CameraManagerCommand;
-import net.dvmn2.cameramanagerplugin.util.ShakePayloads;
+import net.dvmn2.cameramanagerplugin.util.EffectPayloads;
 import org.bukkit.plugin.ServicePriority;
 import org.bukkit.plugin.java.JavaPlugin;
 
@@ -15,30 +15,30 @@ public final class CameraManagerPlugin extends JavaPlugin {
     private static final List<String> COMMAND_ALIASES = List.of("camera");
 
     private volatile CameraManagerSettings settings;
-    private ShakeManager shakeManager;
+    private CameraEffectDispatcher dispatcher;
 
     @Override
     public void onEnable() {
         saveDefaultConfig();
         reloadSettings();
 
-        shakeManager = new ShakeManager(this, () -> settings);
-        shakeManager.start();
+        dispatcher = new CameraEffectDispatcher(this, () -> settings);
+        dispatcher.start();
 
-        CameraManagerCommand command = new CameraManagerCommand(this, shakeManager, () -> settings);
+        CameraManagerCommand command = new CameraManagerCommand(this, dispatcher, () -> settings);
         getLifecycleManager().registerEventHandler(LifecycleEvents.COMMANDS, event ->
                 event.registrar().register(command.build(), "Control player camera effects", COMMAND_ALIASES));
 
         getServer().getServicesManager().register(CameraManagerApi.class,
-                new CameraManagerApiImpl(shakeManager), this, ServicePriority.Normal);
+                new CameraManagerApiImpl(dispatcher), this, ServicePriority.Normal);
 
-        getLogger().info("Enabled; language: " + settings.language() + ", protocol: " + ShakePayloads.PROTOCOL + ".");
+        getLogger().info("Enabled; language: " + settings.language() + ", protocol: " + EffectPayloads.PROTOCOL + ".");
     }
 
     @Override
     public void onDisable() {
-        if (shakeManager != null) {
-            shakeManager.shutdown();
+        if (dispatcher != null) {
+            dispatcher.shutdown();
         }
     }
 

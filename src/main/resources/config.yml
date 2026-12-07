@@ -3,29 +3,52 @@ settings:
   # "auto" uses the player's client locale; the console always gets English.
   language: auto
 
-  # Shake angle used when /cameramanager shake add omits it.
-  # Peak-to-peak swing of the camera rotation, degrees (0..90, limited by max-angle-degrees).
+  # Shake swing of yaw and pitch used when /cameramanager shake omits it, degrees
+  # (0..90, limited by max-angle-degrees).
   # Default: 20.0
   default-angle-degrees: 20.0
 
-  # Shake position offset used when /cameramanager shake add omits it.
-  # Peak-to-peak swing of the camera position, blocks (0..2, limited by max-position-blocks).
+  # Shake swing of the camera position (right and up) used when /cameramanager shake omits it, blocks
+  # (0..2, limited by max-position-blocks).
   # Default: 0.2
   default-position-blocks: 0.2
 
-  # Shake duration used when /cameramanager shake add omits it, seconds
+  # Effect duration used when a command omits it, seconds
   # (0.05..60, limited by max-duration-seconds).
   # Default: 1.0
   default-duration-seconds: 1.0
 
-  # Upper limit for the shake angle, degrees (0..180). Larger requests are reduced to this value.
+  # Time an effect takes to reach full strength, seconds (0..60, limited by max-duration-seconds).
+  # Attack and release are scaled down by the client if together they exceed the duration.
+  # Default: 0.05
+  default-attack-seconds: 0.05
+
+  # Time an effect takes to fade out at the end, seconds (0..60, limited by max-duration-seconds).
+  # Default: 0.5
+  default-release-seconds: 0.5
+
+  # Shake pace used when /cameramanager shake omits it, hertz (0.1..30, limited by max-frequency-hz).
+  # Low values give a slow sway, high values a rapid tremble.
+  # Default: 8.0
+  default-frequency-hz: 8.0
+
+  # Easing of attack and release: linear, sine, quad or cubic.
+  # Default: sine
+  default-curve: sine
+
+  # Upper limit of every rotation axis (yaw, pitch, roll), degrees (0..180).
+  # Larger requests, including those from other plugins, are reduced to this value.
   # Default: 90.0
   max-angle-degrees: 90.0
 
-  # Upper limit for the shake position offset, blocks (0..16). Larger requests are reduced to this value.
+  # Upper limit of every position axis, blocks (0..16). Larger requests are reduced to this value.
   # Default: 2.0
   max-position-blocks: 2.0
 
-  # Upper limit for the shake duration, seconds (0.05..600). Larger requests are reduced to this value.
+  # Upper limit of the effect duration, seconds (0.05..600). Larger requests are reduced to this value.
   # Default: 60.0
   max-duration-seconds: 60.0
+
+  # Upper limit of the shake frequency, hertz (0.1..60). Larger requests are reduced to this value.
+  # Default: 30.0
+  max-frequency-hz: 30.0

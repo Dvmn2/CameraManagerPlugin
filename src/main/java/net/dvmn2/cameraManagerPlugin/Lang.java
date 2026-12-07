@@ -22,9 +22,11 @@ public final class Lang {
     public enum Key {
         PLAYER_NOT_FOUND,
         SPECIFY_TARGETS,
-        SHAKE_SENT,
-        SHAKE_STOPPED,
+        EFFECT_SENT,
+        EFFECT_STOPPED,
         NO_MOD,
+        CANCELLED,
+        INVALID_ID,
         RELOADED
     }
 
@@ -41,15 +43,21 @@ public final class Lang {
         put(Key.SPECIFY_TARGETS,
                 "<red>Укажите цель: этому отправителю нужно явно задать игроков.",
                 "<red>Specify targets: this sender must explicitly provide players.");
-        put(Key.SHAKE_SENT,
-                "<green>Тряска камеры отправлена: <gray><players></gray>",
-                "<green>Camera shake sent to: <gray><players></gray>");
-        put(Key.SHAKE_STOPPED,
-                "<green>Тряска камеры остановлена: <gray><players></gray>",
-                "<green>Camera shake stopped for: <gray><players></gray>");
+        put(Key.EFFECT_SENT,
+                "<green>Эффект камеры отправлен: <gray><players></gray>",
+                "<green>Camera effect sent to: <gray><players></gray>");
+        put(Key.EFFECT_STOPPED,
+                "<green>Эффекты камеры остановлены: <gray><players></gray>",
+                "<green>Camera effects stopped for: <gray><players></gray>");
         put(Key.NO_MOD,
                 "<yellow>Пропущены (не установлен мод CameraManager): <gray><players></gray>",
                 "<yellow>Skipped (CameraManager mod not installed): <gray><players></gray>");
+        put(Key.CANCELLED,
+                "<yellow>Пропущены (отменено другим плагином): <gray><players></gray>",
+                "<yellow>Skipped (cancelled by another plugin): <gray><players></gray>");
+        put(Key.INVALID_ID,
+                "<red>Недопустимый id эффекта: до 64 символов из a-z, 0-9, _, . и -.",
+                "<red>Invalid effect id: up to 64 characters of a-z, 0-9, _, . and -.");
         put(Key.RELOADED,
                 "<green>Конфигурация перезагружена.",
                 "<green>Configuration reloaded.");

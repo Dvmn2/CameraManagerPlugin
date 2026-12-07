@@ -4,6 +4,8 @@ package net.dvmn2.cameramanagerplugin;
 public final class Permissions {
 
     public static final String SHAKE = "cameramanager.shake";
+    public static final String MOVE = "cameramanager.move";
+    public static final String STOP = "cameramanager.stop";
     public static final String RELOAD = "cameramanager.reload";
 
     private Permissions() {
